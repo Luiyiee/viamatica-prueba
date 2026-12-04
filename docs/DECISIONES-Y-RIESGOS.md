@@ -87,8 +87,8 @@ recupera el cero inicial de la cédula y convierte fechas en formato serial de E
 
 ## 5. Riesgos y limitaciones
 
-- La recuperación de contraseña usa `MAIL_MAILER=log` (el enlace queda en `storage/logs/laravel.log`);
-  en producción se configuraría un SMTP real.
+- La recuperación de contraseña usa **Mailpit** en local (atrapa-correos incluido con Laragon; bandeja
+  en `http://localhost:8025`); en producción se configuraría un SMTP real.
 - La "sesión única" depende del driver de sesión en base de datos (configurado).
 - El procedimiento almacenado es específico de MySQL (omitido en los tests sqlite).
 
@@ -96,9 +96,9 @@ recupera el cero inicial de la cédula y convierte fechas en formato serial de E
 
 **Implementado:** backend completo (auth, CRUD, concurrencia, auditoría, dashboard vía SP, carga
 masiva CSV/XLSX) y frontend React (login, menú dinámico por rol desde la BD, mantenimiento de
-usuarios, dashboard, carga masiva y "Mi Perfil"), con rutas protegidas y autenticación por cookie.
+usuarios, dashboard, carga masiva, "Mi Perfil" y recuperación de contraseña), con rutas
+protegidas y autenticación por cookie.
 
 **Mejoras futuras (fuera de alcance):**
-- Recuperación de contraseña por SMTP real (hoy `MAIL_MAILER=log`).
+- Recuperación de contraseña por SMTP real en producción (en local se prueba con Mailpit).
 - Importación masiva asíncrona (colas) para archivos muy grandes.
-- Pantalla de "contraseña olvidada" en el frontend (hoy solo backend).

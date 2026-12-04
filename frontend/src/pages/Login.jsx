@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 
 export default function Login() {
@@ -83,7 +83,7 @@ export default function Login() {
         </button>
 
         <p className="login-pie">
-          ¿Olvidaste tu contraseña? <span className="enlace-pendiente">(recuperación)</span>
+          ¿Olvidaste tu contraseña? <Link to="/forgot-password" className="enlace-pendiente">Recuperar</Link>
         </p>
       </form>
     </main>

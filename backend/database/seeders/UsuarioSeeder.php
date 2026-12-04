@@ -26,8 +26,8 @@ class UsuarioSeeder extends Seeder
                 ['username' => 'JuanP2025'],
                 [
                     'persona_id' => $personaAdmin->id,
-                    'email' => 'jpiguavel@mail.com',
-                    'password' => 'Admin$2025', // el cast 'hashed' lo hashea automaticamente
+                    'email' => 'admin@mail.com',
+                    'password' => 'Admin.123', // el cast 'hashed' lo hashea automaticamente
                     'status' => 'activo',
                 ]
             );
@@ -43,7 +43,7 @@ class UsuarioSeeder extends Seeder
                 [
                     'persona_id' => $personaUser->id,
                     'email' => 'mlopezv@mail.com',
-                    'password' => 'Clave$2025',
+                    'password' => 'User.123',
                     'status' => 'activo',
                 ]
             );
