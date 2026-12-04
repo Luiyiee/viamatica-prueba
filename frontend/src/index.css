@@ -34,6 +34,8 @@ body {
 .btn-primario { background: var(--azul); color: #fff; }
 .btn-primario:hover:not(:disabled) { background: var(--azul-oscuro); }
 .btn-secundario { background: #eef1f6; color: var(--texto); }
+.btn-peligro { background: var(--rojo); color: #fff; }
+.btn-peligro:hover:not(:disabled) { background: #a5301f; }
 
 .btn-link {
   background: none; border: none; color: var(--azul); cursor: pointer;
@@ -162,6 +164,21 @@ body {
 .carga-controles { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
 .carga-controles input[type="file"] { font-size: 0.9rem; }
 .tarjeta code { background: #f0f2f6; padding: 0.1rem 0.35rem; border-radius: 5px; font-size: 0.85em; }
+
+/* --- Toasts (notificaciones) --- */
+.toast-contenedor {
+  position: fixed; top: 1rem; right: 1rem; z-index: 100;
+  display: flex; flex-direction: column; gap: 0.5rem;
+}
+.toast {
+  padding: 0.7rem 1rem; border-radius: 8px; color: #fff; font-size: 0.9rem;
+  box-shadow: var(--sombra); cursor: pointer; min-width: 220px; max-width: 320px;
+  animation: toast-in 0.2s ease;
+}
+.toast-exito { background: var(--verde); }
+.toast-error { background: var(--rojo); }
+.toast-info  { background: var(--azul); }
+@keyframes toast-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
 
 /* --- Responsive --- */
 @media (max-width: 720px) {

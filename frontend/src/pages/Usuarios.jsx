@@ -3,11 +3,15 @@ import {
   listarUsuarios, crearUsuario, actualizarUsuario, eliminarUsuario, desbloquearUsuario,
 } from '../api/usuarios'
 import { useAuth } from '../auth/AuthContext'
+import { useToast } from '../components/Toast'
 import Modal from '../components/Modal'
+import ConfirmModal from '../components/ConfirmModal'
 import UsuarioForm from '../components/UsuarioForm'
 
 export default function Usuarios() {
   const { user } = useAuth()
+  const toast = useToast()
+  const [confirmar, setConfirmar] = useState(null) // usuario pendiente de eliminar
   const [lista, setLista] = useState([])
   const [meta, setMeta] = useState(null)
   const [buscar, setBuscar] = useState('')
@@ -41,6 +45,7 @@ export default function Usuarios() {
     try {
       if (modal.modo === 'crear') await crearUsuario(datos)
       else await actualizarUsuario(modal.usuario.id, datos)
+      toast.exito(modal.modo === 'crear' ? 'Usuario creado.' : 'Cambios guardados.')
       setModal(null); cargar()
     } catch (e) {
       if (e.response?.status === 422) setErroresForm(e.response.data.errors || {})
@@ -50,13 +55,26 @@ export default function Usuarios() {
     }
   }
 
-  async function borrar(u) {
-    if (!window.confirm(`¿Eliminar a ${u.username}? Se marcará como "eliminado" y se conservará el historial.`)) return
-    try { await eliminarUsuario(u.id); cargar() } catch { alert('No se pudo eliminar.') }
+  async function confirmarBorrado() {
+    const u = confirmar
+    setConfirmar(null)
+    try {
+      await eliminarUsuario(u.id)
+      toast.exito(`${u.username} eliminado.`)
+      cargar()
+    } catch {
+      toast.error('No se pudo eliminar.')
+    }
   }
 
   async function desbloquear(u) {
-    try { await desbloquearUsuario(u.id); cargar() } catch { alert('No se pudo desbloquear.') }
+    try {
+      await desbloquearUsuario(u.id)
+      toast.exito(`${u.username} desbloqueado.`)
+      cargar()
+    } catch {
+      toast.error('No se pudo desbloquear.')
+    }
   }
 
   const esAdmin = (u) => u.roles?.includes('Administrador')
@@ -117,7 +135,7 @@ export default function Usuarios() {
                           <button className="btn-link" onClick={() => desbloquear(u)}>Desbloquear</button>
                         )}
                         {u.id !== user.id && (
-                          <button className="btn-link peligro" onClick={() => borrar(u)}>Eliminar</button>
+                          <button className="btn-link peligro" onClick={() => setConfirmar(u)}>Eliminar</button>
                         )}
                       </>
                     )}
@@ -155,6 +173,17 @@ export default function Usuarios() {
             errores={erroresForm}
           />
         </Modal>
+      )}
+
+      {confirmar && (
+        <ConfirmModal
+          titulo="Eliminar usuario"
+          mensaje={`¿Eliminar a ${confirmar.username}? Se marcará como "eliminado" y se conservará el historial.`}
+          textoConfirmar="Eliminar"
+          peligro
+          onConfirmar={confirmarBorrado}
+          onCancelar={() => setConfirmar(null)}
+        />
       )}
     </section>
   )
