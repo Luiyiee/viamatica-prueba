@@ -1,4 +1,5 @@
 import { useAuth } from '../auth/AuthContext'
+import { formatearFechaHora } from '../utils/fecha'
 
 export default function Bienvenida() {
   const { user } = useAuth()
@@ -10,7 +11,7 @@ export default function Bienvenida() {
         <li><strong>Usuario:</strong> {user?.username}</li>
         <li><strong>Correo:</strong> {user?.email}</li>
         <li><strong>Roles:</strong> {user?.roles?.join(', ')}</li>
-        <li><strong>Última sesión:</strong> {user?.last_login_at || '—'}</li>
+        <li><strong>Última sesión:</strong> {formatearFechaHora(user?.last_login_at)}</li>
       </ul>
     </section>
   )

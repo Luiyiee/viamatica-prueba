@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { actualizarUsuario } from '../api/usuarios'
 import { useAuth } from '../auth/AuthContext'
+import { formatearFechaHora } from '../utils/fecha'
 
 export default function Perfil() {
   const { user, refrescar } = useAuth()
@@ -59,7 +60,7 @@ export default function Perfil() {
           <li><strong>Identificación:</strong> {user?.identificacion || '—'}</li>
           <li><strong>Correo:</strong> {user?.email}</li>
           <li><strong>Roles:</strong> {user?.roles?.join(', ')}</li>
-          <li><strong>Última sesión:</strong> {user?.last_login_at || '—'}</li>
+          <li><strong>Última sesión:</strong> {formatearFechaHora(user?.last_login_at)}</li>
         </ul>
       </div>
 
