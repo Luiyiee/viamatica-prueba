@@ -21,9 +21,14 @@ class AuthService
 
     public function login(string $identificador, string $password, Request $request): User
     {
-        // Buscar por correo O por username.
-        $usuario = User::where('email', $identificador)
-            ->orWhere('username', $identificador)
+        // Buscar por correo O por username, excluyendo cuentas eliminadas (una
+        // cuenta eliminada se comporta como inexistente -> mismo 401 generico).
+        // El where agrupado evita el fallo de precedencia (AND liga mas que OR).
+        $usuario = User::where('status', '!=', 'eliminado')
+            ->where(function ($q) use ($identificador) {
+                $q->where('email', $identificador)
+                    ->orWhere('username', $identificador);
+            })
             ->first();
 
         // Anti-enumeracion: si el usuario no existe, respondemos EXACTAMENTE igual

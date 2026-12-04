@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Persona;
 use App\Rules\IdentificacionValida;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreUsuarioRequest extends FormRequest
 {
@@ -21,11 +23,31 @@ class StoreUsuarioRequest extends FormRequest
      */
     public function rules(): array
     {
+        // Si la cedula ya pertenece a una persona con cuenta (p. ej. eliminada), esa
+        // fila se REACTIVARA: hay que ignorarla en el unique del username para que se
+        // pueda reusar el mismo nombre al reactivar.
+        $idReactivable = Persona::where('identificacion', $this->input('identificacion'))
+            ->first()?->usuarios()->value('id');
+
         return [
             // --- Datos de la persona ---
             'nombres'          => ['required', 'string', 'max:60'],
             'apellidos'        => ['required', 'string', 'max:60'],
-            'identificacion'   => ['required', new IdentificacionValida, 'unique:personas,identificacion'],
+            // La identificacion NO es "unique:personas": si la persona existe pero su
+            // cuenta fue eliminada, se permite recrear (se reutiliza la persona). Solo
+            // se rechaza si YA tiene una cuenta ACTIVA (no eliminada).
+            'identificacion'   => [
+                'required',
+                new IdentificacionValida,
+                function (string $attribute, mixed $value, \Closure $fail): void {
+                    $tieneCuentaActiva = Persona::where('identificacion', $value)
+                        ->has('usuario') // 'usuario' ya excluye las eliminadas
+                        ->exists();
+                    if ($tieneCuentaActiva) {
+                        $fail('Esa persona ya tiene un usuario activo.');
+                    }
+                },
+            ],
             'fecha_nacimiento' => ['required', 'date', 'before:today'],
 
             // --- Datos del usuario ---
@@ -35,7 +57,8 @@ class StoreUsuarioRequest extends FormRequest
                 'regex:/^[A-Za-z0-9]+$/', // solo alfanumericos
                 'regex:/[A-Z]/',          // al menos una mayuscula
                 'regex:/[0-9]/',          // al menos un numero
-                'unique:usuarios,username',
+                // Unico, ignorando la cuenta que se reactivara (si es la misma cedula).
+                Rule::unique('usuarios', 'username')->ignore($idReactivable),
             ],
             'password' => [
                 'required', 'string', 'min:8',

@@ -51,15 +51,19 @@ class DuplicidadTest extends TestCase
         ]);
         $admin->roles()->attach($rolAdmin->id);
 
-        // Persona existente con una identificacion.
-        Persona::create([
+        // Persona existente CON una cuenta ACTIVA.
+        $personaAna = Persona::create([
             'nombres' => 'Ana', 'apellidos' => 'Perez',
             'identificacion' => '1203574901', 'fecha_nacimiento' => '1990-01-01',
+        ]);
+        User::create([
+            'persona_id' => $personaAna->id, 'username' => 'AnaP2025',
+            'email' => 'aperez@mail.com', 'password' => 'Clave$2025', 'status' => 'activo',
         ]);
 
         Sanctum::actingAs($admin);
 
-        // Intentar crear otra con la MISMA identificacion -> 422 (validacion).
+        // Intentar crear otra cuenta para esa MISMA cedula (ya tiene activa) -> 422.
         $this->postJson('/api/usuarios', [
             'nombres' => 'Otra', 'apellidos' => 'Persona',
             'identificacion' => '1203574901', 'fecha_nacimiento' => '1991-01-01',

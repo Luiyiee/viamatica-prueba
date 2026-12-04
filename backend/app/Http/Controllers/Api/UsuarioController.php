@@ -46,6 +46,10 @@ class UsuarioController extends Controller
 
         if ($status = $request->query('status')) {
             $query->where('status', $status); // usa el indice de la columna status
+        } else {
+            // Por defecto NO mostramos las cuentas eliminadas (baja logica); solo
+            // aparecen si se filtra explicitamente ?status=eliminado (historial).
+            $query->where('status', '!=', 'eliminado');
         }
 
         // --- Ordenamiento (whitelist para evitar inyeccion por el parametro) ---
@@ -141,12 +145,17 @@ class UsuarioController extends Controller
         return (new UserResource($usuario->fresh()->load('persona', 'roles')))->response();
     }
 
-    /** Eliminar (borrado logico, solo admin, no a si mismo ni a otro admin). */
+    /** Eliminar (baja logica por ESTADO, solo admin, no a si mismo ni a otro admin). */
     public function destroy(User $usuario, Request $request): JsonResponse
     {
         $this->authorize('delete', $usuario);
 
-        $usuario->delete(); // SoftDeletes: marca deleted_at, no destruye.
+        // Baja logica: se marca 'eliminado' y se conserva la fila (auditoria). El
+        // indice condicional libera la persona/username para una cuenta futura.
+        $usuario->forceFill(['status' => 'eliminado'])->save();
+
+        // Una cuenta eliminada no debe mantener sesion activa.
+        DB::table('sessions')->where('user_id', $usuario->id)->delete();
 
         $this->auditoria->registrar(
             $request->user()->id,

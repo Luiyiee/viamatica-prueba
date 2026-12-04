@@ -76,8 +76,39 @@ class UsuarioCrudTest extends TestCase
 
         $this->deleteJson("/api/usuarios/{$comun->id}")->assertOk();
 
-        // Soft delete: sigue en la BD pero con deleted_at.
-        $this->assertSoftDeleted('usuarios', ['id' => $comun->id]);
+        // Baja logica por estado: la fila sigue en la BD con status='eliminado'.
+        $this->assertDatabaseHas('usuarios', ['id' => $comun->id, 'status' => 'eliminado']);
+    }
+
+    public function test_tras_eliminar_se_recrea_reactivando_la_misma_cuenta(): void
+    {
+        $admin = $this->usuario('Administrador', 'Admin2025', '1203574901');
+        Rol::firstOrCreate(['nombre' => 'Usuario']);
+        $comun = $this->usuario('Usuario', 'Pedrop2025', '0987654321');
+        $correoOriginal = $comun->email;
+        Sanctum::actingAs($admin);
+
+        // 1) Eliminar (status -> eliminado).
+        $this->deleteJson("/api/usuarios/{$comun->id}")->assertOk();
+        $this->assertDatabaseHas('usuarios', ['id' => $comun->id, 'status' => 'eliminado']);
+
+        // 2) Recrear la MISMA cedula -> REACTIVA la misma fila (mismo id, mismo correo).
+        $this->postJson('/api/usuarios', [
+            'nombres'          => 'Pedro',
+            'apellidos'        => 'Perez',
+            'identificacion'   => '0987654321', // misma cedula
+            'fecha_nacimiento' => '1990-01-01',
+            'username'         => 'Pedrop2025',  // mismo username
+            'password'         => 'Clave$2025',
+        ])
+            ->assertStatus(201)
+            ->assertJsonPath('data.id', $comun->id); // es la MISMA fila
+
+        // No se duplican filas: UNA sola cuenta por persona, ahora activa y con su correo.
+        $this->assertSame(1, User::where('persona_id', $comun->persona_id)->count());
+        $this->assertDatabaseHas('usuarios', [
+            'id' => $comun->id, 'status' => 'activo', 'email' => $correoOriginal,
+        ]);
     }
 
     public function test_filtro_por_status(): void

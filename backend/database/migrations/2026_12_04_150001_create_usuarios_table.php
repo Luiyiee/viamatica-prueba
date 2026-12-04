@@ -11,7 +11,9 @@ return new class extends Migration
         Schema::create('usuarios', function (Blueprint $table) {
             $table->id();
 
-            // persona_id UNICO -> una persona solo puede tener una cuenta (req. 2c).
+            // persona_id UNICO -> una persona tiene una sola cuenta, SIEMPRE (req. 2c).
+            // Al eliminar no se borra la fila: se marca status='eliminado'; al recrear
+            // esa misma cedula se REACTIVA esta misma fila (ver UsuarioService).
             // restrictOnDelete: no se puede borrar una persona con cuenta asociada.
             $table->foreignId('persona_id')
                 ->unique()
@@ -19,10 +21,12 @@ return new class extends Migration
                 ->restrictOnDelete();
 
             $table->string('username', 20)->unique();   // req. 2a
-            $table->string('email', 120)->unique();      // req. 1: unicidad incluso concurrente
+            $table->string('email', 120)->unique();      // req. 1: unico incluso concurrente
             $table->string('password');                  // solo hash seguro (req. 2b)
 
-            $table->enum('status', ['activo', 'inactivo', 'bloqueado'])
+            // 'eliminado' = baja logica por ESTADO. La fila se conserva (auditoria);
+            // al reactivar vuelve a 'activo' (mismo id, mismo correo).
+            $table->enum('status', ['activo', 'inactivo', 'bloqueado', 'eliminado'])
                 ->default('activo')
                 ->index();
 
@@ -32,7 +36,6 @@ return new class extends Migration
 
             $table->rememberToken();
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 

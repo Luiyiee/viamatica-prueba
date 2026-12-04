@@ -6,14 +6,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable;
 
     // El modelo de autenticacion apunta a la tabla "usuarios" (del diagrama).
     protected $table = 'usuarios';
@@ -82,5 +81,16 @@ class User extends Authenticatable
     public function estaBloqueado(): bool
     {
         return $this->status === 'bloqueado';
+    }
+
+    public function estaEliminado(): bool
+    {
+        return $this->status === 'eliminado';
+    }
+
+    /** Scope para excluir las cuentas eliminadas (baja logica por estado). */
+    public function scopeNoEliminados($query)
+    {
+        return $query->where('status', '!=', 'eliminado');
     }
 }
