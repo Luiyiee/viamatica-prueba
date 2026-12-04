@@ -2,6 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Bienvenida from './pages/Bienvenida'
 import Usuarios from './pages/Usuarios'
+import Dashboard from './pages/Dashboard'
 import Layout from './components/Layout'
 import Placeholder from './components/Placeholder'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -33,7 +34,7 @@ export default function App() {
           path="/dashboard"
           element={
             <ProtectedRoute soloAdmin>
-              <Placeholder titulo="Dashboard" />
+              <Dashboard />
             </ProtectedRoute>
           }
         />

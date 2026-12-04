@@ -16,11 +16,13 @@ return new class extends Migration
         DB::unprepared(<<<'SQL'
 CREATE PROCEDURE sp_dashboard_indicadores(IN dias INT)
 BEGIN
+    -- La baja es por ESTADO (status='eliminado'), ya no hay columna deleted_at.
     SELECT
-        (SELECT COUNT(*) FROM usuarios WHERE deleted_at IS NULL) AS total_usuarios,
-        (SELECT COUNT(*) FROM usuarios WHERE status = 'activo'    AND deleted_at IS NULL) AS activos,
-        (SELECT COUNT(*) FROM usuarios WHERE status = 'bloqueado' AND deleted_at IS NULL) AS bloqueados,
-        (SELECT COUNT(*) FROM usuarios WHERE status = 'inactivo'  AND deleted_at IS NULL) AS inactivos,
+        (SELECT COUNT(*) FROM usuarios WHERE status <> 'eliminado') AS total_usuarios,
+        (SELECT COUNT(*) FROM usuarios WHERE status = 'activo')     AS activos,
+        (SELECT COUNT(*) FROM usuarios WHERE status = 'inactivo')   AS inactivos,
+        (SELECT COUNT(*) FROM usuarios WHERE status = 'bloqueado')  AS bloqueados,
+        (SELECT COUNT(*) FROM usuarios WHERE status = 'eliminado')  AS eliminados,
         (SELECT COUNT(*) FROM sessions) AS sesiones_activas,
         (SELECT COUNT(*) FROM bitacora_accesos
             WHERE evento = 'intento_fallido'
