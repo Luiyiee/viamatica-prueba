@@ -94,8 +94,8 @@ reproceso sin duplicar, permiso solo-admin). Todas usan `RefreshDatabase` (integ
 
 | Rol | Usuario | Contraseña | Correo |
 |---|---|---|---|
-| Administrador | `JuanP2025` | `Admin$2025` | jpiguavel@mail.com |
-| Usuario común | `MariaL2025` | `Clave$2025` | mlopezv@mail.com |
+| Administrador | `JuanP2025` | `Admin.123` | admin@mail.com |
+| Usuario común | `MariaL2025` | `User.123` | mlopezv@mail.com |
 
 ---
 
