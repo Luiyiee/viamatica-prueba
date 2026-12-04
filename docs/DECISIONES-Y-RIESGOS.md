@@ -87,8 +87,9 @@ recupera el cero inicial de la cédula y convierte fechas en formato serial de E
 
 ## 5. Riesgos y limitaciones
 
-- La recuperación de contraseña usa **Mailpit** en local (atrapa-correos incluido con Laragon; bandeja
-  en `http://localhost:8025`); en producción se configuraría un SMTP real.
+- La recuperación de contraseña envía el correo al **log** por defecto (funciona en cualquier entorno);
+  en local se puede ver en una bandeja con **Mailpit** (incluido con Laragon, `http://localhost:8025`),
+  y en producción se configuraría un SMTP real.
 - La "sesión única" depende del driver de sesión en base de datos (configurado).
 - El procedimiento almacenado es específico de MySQL (omitido en los tests sqlite).
 

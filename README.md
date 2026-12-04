@@ -166,7 +166,9 @@ php artisan config:cache
 php artisan config:clear
 ```
 
-> Los correos de recuperación se escriben en `storage/logs/laravel.log` (MAIL_MAILER=log en desarrollo).
+> Los correos de recuperación van por defecto al log (`storage/logs/laravel.log`). Para verlos en una
+> bandeja visual, usa **Mailpit** (incluido con Laragon): pon `MAIL_MAILER=smtp` y `MAIL_PORT=1025` en el
+> `.env`; la bandeja queda en `http://localhost:8025`.
 
 ## Scripts SQL
 
