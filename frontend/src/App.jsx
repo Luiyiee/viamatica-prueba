@@ -1,10 +1,11 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
 import Login from './pages/Login'
 import Bienvenida from './pages/Bienvenida'
+import Perfil from './pages/Perfil'
 import Usuarios from './pages/Usuarios'
 import Dashboard from './pages/Dashboard'
+import CargaMasiva from './pages/CargaMasiva'
 import Layout from './components/Layout'
-import Placeholder from './components/Placeholder'
 import ProtectedRoute from './components/ProtectedRoute'
 
 export default function App() {
@@ -21,7 +22,7 @@ export default function App() {
         }
       >
         <Route path="/bienvenida" element={<Bienvenida />} />
-        <Route path="/perfil" element={<Placeholder titulo="Mi Perfil" />} />
+        <Route path="/perfil" element={<Perfil />} />
         <Route
           path="/usuarios"
           element={
@@ -42,7 +43,7 @@ export default function App() {
           path="/carga-masiva"
           element={
             <ProtectedRoute soloAdmin>
-              <Placeholder titulo="Carga Masiva" />
+              <CargaMasiva />
             </ProtectedRoute>
           }
         />

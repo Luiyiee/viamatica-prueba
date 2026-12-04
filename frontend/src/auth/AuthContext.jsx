@@ -30,8 +30,15 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Recarga el perfil desde el servidor (p. ej. tras editar "Mi Perfil").
+  async function refrescar() {
+    const r = await api.get('/api/me')
+    setUser(r.data.user)
+    return r.data.user
+  }
+
   return (
-    <AuthContext.Provider value={{ user, cargando, login, logout, setUser }}>
+    <AuthContext.Provider value={{ user, cargando, login, logout, setUser, refrescar }}>
       {children}
     </AuthContext.Provider>
   )

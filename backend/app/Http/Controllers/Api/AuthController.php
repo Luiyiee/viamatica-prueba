@@ -64,14 +64,16 @@ class AuthController extends Controller
             ]);
 
         return [
-            'id'            => $usuario->id,
-            'username'      => $usuario->username,
-            'email'         => $usuario->email,
-            'nombres'       => $usuario->persona?->nombres,
-            'apellidos'     => $usuario->persona?->apellidos,
-            'roles'         => $usuario->roles->pluck('nombre'),
-            'last_login_at' => $usuario->last_login_at,
-            'menu'          => $menu,
+            'id'               => $usuario->id,
+            'username'         => $usuario->username,
+            'email'            => $usuario->email,
+            'nombres'          => $usuario->persona?->nombres,
+            'apellidos'        => $usuario->persona?->apellidos,
+            'identificacion'   => $usuario->persona?->identificacion,
+            'fecha_nacimiento' => $usuario->persona?->fecha_nacimiento?->format('Y-m-d'),
+            'roles'            => $usuario->roles->pluck('nombre'),
+            'last_login_at'    => $usuario->last_login_at,
+            'menu'             => $menu,
         ];
     }
 }

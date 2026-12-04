@@ -23,11 +23,23 @@ class StoreUsuarioRequest extends FormRequest
      */
     public function rules(): array
     {
+        return self::reglas($this->input('identificacion'));
+    }
+
+    /**
+     * Reglas de validacion de un usuario, reutilizables por el alta individual y por
+     * la CARGA MASIVA (misma validacion en ambos caminos).
+     *
+     * @return array<string, mixed>
+     */
+    public static function reglas(?string $identificacion): array
+    {
         // Si la cedula ya pertenece a una persona con cuenta (p. ej. eliminada), esa
         // fila se REACTIVARA: hay que ignorarla en el unique del username para que se
         // pueda reusar el mismo nombre al reactivar.
-        $idReactivable = Persona::where('identificacion', $this->input('identificacion'))
-            ->first()?->usuarios()->value('id');
+        $idReactivable = $identificacion
+            ? Persona::where('identificacion', $identificacion)->first()?->usuarios()->value('id')
+            : null;
 
         return [
             // --- Datos de la persona ---
@@ -79,6 +91,12 @@ class StoreUsuarioRequest extends FormRequest
      * @return array<string, string>
      */
     public function messages(): array
+    {
+        return self::mensajes();
+    }
+
+    /** @return array<string, string> */
+    public static function mensajes(): array
     {
         return [
             'username.regex'   => 'El usuario debe ser alfanumérico, con al menos una mayúscula y un número.',

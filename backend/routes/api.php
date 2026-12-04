@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\CargaMasivaController;
 use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\UsuarioController;
@@ -19,6 +20,9 @@ Route::middleware('auth:sanctum')->group(function () {
     // Acciones administrativas sobre usuarios.
     Route::post('/usuarios/{usuario}/desbloquear', [UsuarioController::class, 'desbloquear']);
     Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado']);
+
+    // Carga masiva (CSV/XLSX). Antes del apiResource para que no choque con /usuarios/{usuario}.
+    Route::post('/usuarios/carga-masiva', [CargaMasivaController::class, 'store']);
 
     // CRUD de usuarios (index, store, show, update, destroy).
     Route::apiResource('usuarios', UsuarioController::class);
