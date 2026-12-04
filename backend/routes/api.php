@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\PasswordController;
 use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -18,4 +19,10 @@ Route::middleware('auth:sanctum')->group(function () {
     // Acciones administrativas sobre usuarios.
     Route::post('/usuarios/{usuario}/desbloquear', [UsuarioController::class, 'desbloquear']);
     Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado']);
+
+    // CRUD de usuarios (index, store, show, update, destroy).
+    Route::apiResource('usuarios', UsuarioController::class);
+
+    // Dashboard (indicadores via procedimiento almacenado).
+    Route::get('/dashboard/indicadores', [DashboardController::class, 'indicadores']);
 });
