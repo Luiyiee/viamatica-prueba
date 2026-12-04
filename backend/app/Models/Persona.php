@@ -27,8 +27,8 @@ class Persona extends Model
         ];
     }
 
-    // La cuenta ACTIVA de la persona (como maximo una; lo garantiza el indice
-    // condicional usuarios_persona_activo_unique). Excluye cuentas eliminadas.
+    // La cuenta ACTIVA de la persona (excluye las eliminadas). Hay como maximo una
+    // cuenta por persona: lo garantiza el indice UNIQUE en usuarios.persona_id.
     public function usuario(): HasOne
     {
         return $this->hasOne(User::class, 'persona_id')->where('status', '!=', 'eliminado');

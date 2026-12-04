@@ -150,8 +150,8 @@ class UsuarioController extends Controller
     {
         $this->authorize('delete', $usuario);
 
-        // Baja logica: se marca 'eliminado' y se conserva la fila (auditoria). El
-        // indice condicional libera la persona/username para una cuenta futura.
+        // Baja logica: se marca 'eliminado' y se conserva la fila (auditoria). Si luego
+        // se vuelve a registrar esa cedula, se REACTIVA esta misma fila (ver UsuarioService).
         $usuario->forceFill(['status' => 'eliminado'])->save();
 
         // Una cuenta eliminada no debe mantener sesion activa.
