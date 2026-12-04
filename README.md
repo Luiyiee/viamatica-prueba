@@ -97,6 +97,19 @@ reproceso sin duplicar, permiso solo-admin). Todas usan `RefreshDatabase` (integ
 | Administrador | `JuanP2025` | `Admin.123` | admin@mail.com |
 | Usuario común | `MariaL2025` | `User.123` | mlopezv@mail.com |
 
+## Cómo probar la recuperación de contraseña
+
+1. En el login, click en **"Recuperar"** e ingresa el correo de un usuario (ej. `mlopezv@mail.com`).
+2. El sistema genera un enlace de recuperación. Según la configuración del correo (`.env`):
+   - **Por defecto (`MAIL_MAILER=log`)**: el enlace queda en `backend/storage/logs/laravel.log`
+     (busca la línea con `http://localhost:5173/reset-password?token=...`).
+   - **Con Mailpit (`MAIL_MAILER=smtp`)**: el correo llega a la bandeja web `http://localhost:8025`.
+3. Abre ese enlace en el navegador → te lleva a la pantalla de **nueva contraseña**.
+4. Define la nueva clave (mín. 8, una mayúscula, un signo, sin espacios) y confírmala.
+5. Inicia sesión con la nueva contraseña.
+
+> El enlace es de **un solo uso** y expira a los **60 minutos**.
+
 ---
 
 ## Endpoints principales
