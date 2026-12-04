@@ -25,7 +25,7 @@ CREATE TABLE `auditorias` (
   KEY `auditorias_usuario_id_foreign` (`usuario_id`),
   KEY `auditorias_entidad_entidad_id_index` (`entidad`,`entidad_id`),
   CONSTRAINT `auditorias_usuario_id_foreign` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `bitacora_accesos`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -43,7 +43,7 @@ CREATE TABLE `bitacora_accesos` (
   KEY `bitacora_accesos_usuario_id_evento_index` (`usuario_id`,`evento`),
   KEY `bitacora_accesos_created_at_index` (`created_at`),
   CONSTRAINT `bitacora_accesos_usuario_id_foreign` FOREIGN KEY (`usuario_id`) REFERENCES `usuarios` (`id`) ON DELETE SET NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=19 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 DROP TABLE IF EXISTS `cache`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -184,7 +184,6 @@ CREATE TABLE `personas` (
   `fecha_nacimiento` date NOT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `personas_identificacion_unique` (`identificacion`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -250,14 +249,13 @@ CREATE TABLE `usuarios` (
   `username` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
   `email` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
   `password` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `status` enum('activo','inactivo','bloqueado') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'activo',
+  `status` enum('activo','inactivo','bloqueado','eliminado') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'activo',
   `failed_attempts` tinyint unsigned NOT NULL DEFAULT '0',
   `locked_at` timestamp NULL DEFAULT NULL,
   `last_login_at` timestamp NULL DEFAULT NULL,
   `remember_token` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT NULL,
   `updated_at` timestamp NULL DEFAULT NULL,
-  `deleted_at` timestamp NULL DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `usuarios_persona_id_unique` (`persona_id`),
   UNIQUE KEY `usuarios_username_unique` (`username`),
@@ -278,11 +276,13 @@ CREATE TABLE `usuarios` (
 DELIMITER ;;
 CREATE DEFINER=`root`@`localhost` PROCEDURE `sp_dashboard_indicadores`(IN dias INT)
 BEGIN
+    -- La baja es por ESTADO (status='eliminado'), ya no hay columna deleted_at.
     SELECT
-        (SELECT COUNT(*) FROM usuarios WHERE deleted_at IS NULL) AS total_usuarios,
-        (SELECT COUNT(*) FROM usuarios WHERE status = 'activo'    AND deleted_at IS NULL) AS activos,
-        (SELECT COUNT(*) FROM usuarios WHERE status = 'bloqueado' AND deleted_at IS NULL) AS bloqueados,
-        (SELECT COUNT(*) FROM usuarios WHERE status = 'inactivo'  AND deleted_at IS NULL) AS inactivos,
+        (SELECT COUNT(*) FROM usuarios WHERE status <> 'eliminado') AS total_usuarios,
+        (SELECT COUNT(*) FROM usuarios WHERE status = 'activo')     AS activos,
+        (SELECT COUNT(*) FROM usuarios WHERE status = 'inactivo')   AS inactivos,
+        (SELECT COUNT(*) FROM usuarios WHERE status = 'bloqueado')  AS bloqueados,
+        (SELECT COUNT(*) FROM usuarios WHERE status = 'eliminado')  AS eliminados,
         (SELECT COUNT(*) FROM sessions) AS sesiones_activas,
         (SELECT COUNT(*) FROM bitacora_accesos
             WHERE evento = 'intento_fallido'

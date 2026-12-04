@@ -1,8 +1,9 @@
 # Prueba Senior — Laravel & React.js (Viamática)
 
 API REST en **Laravel 13** para autenticación y administración de usuarios, con control de
-concurrencia, auditoría, permisos por rol/dueño y recuperación de contraseña. Frontend en
-**React (Vite)** *(en desarrollo)*.
+concurrencia, auditoría, permisos por rol/dueño y recuperación de contraseña, más un frontend
+**React (Vite 5)** con login, menú dinámico por rol, CRUD de usuarios, dashboard, carga masiva
+y "Mi Perfil".
 
 ---
 
@@ -14,14 +15,14 @@ concurrencia, auditoría, permisos por rol/dueño y recuperación de contraseña
 | Laravel | 13 |
 | Base de datos | MySQL 8.4 |
 | Autenticación | Laravel Sanctum (SPA, cookie HttpOnly) |
-| Frontend | React 18 + Vite 5 *(pendiente)* |
+| Frontend | React 18 + Vite 5 + React Router + Axios |
 
 ## Estructura del repositorio
 
 ```
 viamatica/
 ├── backend/     API Laravel
-├── frontend/    App React (pendiente)
+├── frontend/    App React (Vite)
 └── README.md
 ```
 
@@ -57,6 +58,25 @@ php artisan serve
 ```
 
 > El procedimiento almacenado `sp_dashboard_indicadores` se crea automáticamente con las migraciones (solo en MySQL).
+> La lectura de CSV/XLSX de la carga masiva usa `phpoffice/phpspreadsheet` (se instala con `composer install`).
+
+## Instalación del frontend
+
+```bash
+cd frontend
+
+# 1. Dependencias
+npm install
+
+# 2. (Opcional) URL del backend: crea .env con
+#    VITE_API_URL=http://localhost:8000   (valor por defecto si se omite)
+
+# 3. Levantar el servidor de desarrollo
+npm run dev
+# App disponible en http://localhost:5173
+```
+
+> El backend ya permite el origen `http://localhost:5173` (CORS + Sanctum stateful). Para producción: `npm run build`.
 
 ## Pruebas automatizadas
 
@@ -67,7 +87,8 @@ php artisan test
 
 Las pruebas corren sobre **SQLite en memoria** (aisladas, no tocan la BD real). Cubren:
 login, bloqueo por intentos, permisos por rol/dueño, duplicidad de correo/identificación,
-recuperación de contraseña y CRUD. Todas usan `RefreshDatabase` (integración real con BD).
+recuperación de contraseña, CRUD, **reactivación al recrear** y **carga masiva** (válidos/errores,
+reproceso sin duplicar, permiso solo-admin). Todas usan `RefreshDatabase` (integración real con BD).
 
 ## Credenciales de prueba
 
@@ -91,10 +112,12 @@ recuperación de contraseña y CRUD. Todas usan `RefreshDatabase` (integración 
 | POST | `/api/usuarios` | Crear (correo autogenerado) | Admin |
 | GET | `/api/usuarios/{id}` | Ver | Admin o dueño |
 | PUT/PATCH | `/api/usuarios/{id}` | Editar | Admin o dueño |
-| DELETE | `/api/usuarios/{id}` | Eliminar (lógico) | Admin |
+| DELETE | `/api/usuarios/{id}` | Eliminar (baja lógica: `status='eliminado'`) | Admin |
+| POST | `/api/usuarios/carga-masiva` | Importación masiva CSV/XLSX (reporte por fila) | Admin |
 | POST | `/api/usuarios/{id}/desbloquear` | Desbloquear cuenta | Admin |
 | PATCH | `/api/usuarios/{id}/estado` | Cambiar estado | Admin |
 | GET | `/api/dashboard/indicadores` | Indicadores (vía SP) | Admin |
+| GET | `/api/roles` | Lista de roles (para formularios) | Autenticado |
 
 ### Autenticación SPA (cookie)
 

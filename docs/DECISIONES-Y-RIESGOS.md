@@ -10,6 +10,8 @@
 | **Modelo `User` → tabla `usuarios`** | Respeta el diagrama de la prueba sin pelear con las convenciones de auth de Laravel. |
 | **Tablas en español** (`personas`, `usuarios`, `roles`...) | Coherencia con el diagrama entregado. |
 | **Policies** (`UserPolicy`) | Autorización por rol y dueño del recurso en el servidor. |
+| **Baja lógica por estado** (`status='eliminado'`) + **reactivación** | Eliminar no borra la fila (auditoría); recrear la misma cédula reactiva la misma cuenta. Ver §3. |
+| **Reglas de validación reutilizables** (`StoreUsuarioRequest::reglas/mensajes`) | El alta individual y la carga masiva validan **idéntico** sin duplicar código (DRY). |
 
 ## 2. Seguridad y concurrencia
 
@@ -47,8 +49,30 @@ del usuario (`user_id`). La presencia de la fila de sesión es la fuente de verd
   `rows=1` (acceso directo). Sin el índice sería un *full scan* proporcional al número de usuarios.
 - **Procedimiento almacenado**: `sp_dashboard_indicadores(dias)` calcula los indicadores en el servidor.
 - **N+1 evitado**: listados con *eager loading* (`with('persona','roles')`).
-- **Borrado lógico** (`SoftDeletes`) en `personas` y `usuarios`.
 - **Consultas parametrizadas** (Eloquent / bindings) en todo el código.
+
+### Baja lógica por estado y reactivación (decisión de dominio)
+"Eliminar" **no borra** la fila: marca `status = 'eliminado'` y la conserva para auditoría
+(puede estar referenciada por `bitacora_accesos`/`auditorias`). Al eliminar se cierran también
+sus sesiones. Como **una cédula identifica a una persona para siempre**, volver a registrarla
+**reactiva la misma cuenta** (mismo `id` y mismo correo) en vez de duplicar filas; el admin le
+asigna usuario y contraseña al reactivar. Login y listados **excluyen** las cuentas `eliminado`.
+
+**Alternativa evaluada y descartada:** un modelo *append-only* (cada recreación = fila nueva,
+conservando la anterior como histórico). Requería **unicidad condicional** —única solo entre
+cuentas no eliminadas—, que en MySQL (sin índices parciales `WHERE` como PostgreSQL) se emula
+con una **columna generada** que vale `NULL` cuando `status='eliminado'` + índice `UNIQUE`
+(admite múltiples `NULL`). Se descartó: añadía complejidad sin beneficio real para este dominio
+(una persona → una cuenta), y la reactivación conserva la trazabilidad igual (cada transición
+queda en `auditorias`).
+
+### Carga masiva (CSV/XLSX)
+`CargaMasivaService` lee el archivo con **PhpSpreadsheet** y valida **cada fila con las mismas
+reglas** del alta individual (`StoreUsuarioRequest::reglas/mensajes`). Cada usuario se crea con
+`UsuarioService`, heredando correo único, control de concurrencia y reactivación. El proceso es
+**fila por fila**: una fila inválida no detiene el resto y se reporta su error. **Reprocesar el
+mismo archivo no duplica** (una cédula con cuenta activa es rechazada por la validación). Además
+recupera el cero inicial de la cédula y convierte fechas en formato serial de Excel.
 
 ## 4. Migración a otro motor (PostgreSQL / SQL Server)
 
@@ -68,9 +92,13 @@ del usuario (`user_id`). La presencia de la fila de sesión es la fuente de verd
 - La "sesión única" depende del driver de sesión en base de datos (configurado).
 - El procedimiento almacenado es específico de MySQL (omitido en los tests sqlite).
 
-## 6. Pendientes
+## 6. Estado y mejoras futuras
 
-- **Frontend React**: login, mantenimiento de usuarios, carga masiva CSV/XLSX, bienvenida, dashboard,
-  menú dinámico desde la BD, rutas protegidas.
-- **Carga masiva** (CSV/XLSX) en el backend: endpoint de importación con validación por fila.
-- **Dashboard UI** consumiendo `/api/dashboard/indicadores`.
+**Implementado:** backend completo (auth, CRUD, concurrencia, auditoría, dashboard vía SP, carga
+masiva CSV/XLSX) y frontend React (login, menú dinámico por rol desde la BD, mantenimiento de
+usuarios, dashboard, carga masiva y "Mi Perfil"), con rutas protegidas y autenticación por cookie.
+
+**Mejoras futuras (fuera de alcance):**
+- Recuperación de contraseña por SMTP real (hoy `MAIL_MAILER=log`).
+- Importación masiva asíncrona (colas) para archivos muy grandes.
+- Pantalla de "contraseña olvidada" en el frontend (hoy solo backend).
