@@ -25,4 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     // Dashboard (indicadores via procedimiento almacenado).
     Route::get('/dashboard/indicadores', [DashboardController::class, 'indicadores']);
+
+    // Lista de roles (para los formularios de usuario).
+    Route::get('/roles', fn () => \App\Models\Rol::all(['id', 'nombre']));
 });
