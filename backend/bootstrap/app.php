@@ -13,7 +13,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Habilita la autenticacion SPA por cookie de Sanctum en las rutas /api.
+        // Las peticiones desde los dominios "stateful" usan la sesion (cookie HttpOnly).
+        $middleware->statefulApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

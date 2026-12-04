@@ -1,8 +1,21 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\PasswordController;
+use App\Http\Controllers\Api\UsuarioController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+// --- Rutas publicas ---
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/forgot-password', [PasswordController::class, 'forgot']);
+Route::post('/reset-password', [PasswordController::class, 'reset']);
+
+// --- Rutas protegidas (requieren sesion activa) ---
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/me', [AuthController::class, 'me']);
+
+    // Acciones administrativas sobre usuarios.
+    Route::post('/usuarios/{usuario}/desbloquear', [UsuarioController::class, 'desbloquear']);
+    Route::patch('/usuarios/{usuario}/estado', [UsuarioController::class, 'cambiarEstado']);
+});
